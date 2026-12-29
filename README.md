@@ -1,60 +1,56 @@
-# LoL Coach
+<h1 align="center">LoL Coach</h1>
 
-Coach por áudio no ouvido, usando o **estado real da partida** (não só teoria de matchup).
+<p align="center">A voice in your ear during League of Legends matches, based on the game you are actually playing.</p>
 
-Não é endossado pela Riot Games.
+<p align="center"><img src="docs/images/demo.png" width="100%" alt="Lines the coach speaks in demo mode"></p>
 
-## O que ele faz
+The coach reads Riot's official Live Client Data API (`https://127.0.0.1:2999`) while you play: gold, items, CS, score, events and the game clock. It speaks Brazilian Portuguese. In the demo above it says things like *"Dragon in 30 seconds, bot priority and vision in the pit"* and *"Lee Sin and Syndra are missing, back off"*.
 
-Enquanto você joga, lê o Live Client Data (`https://127.0.0.1:2999`) — ouro, itens, CS, KDA, eventos, relógio. Com isso ele:
+## What it calls out
 
-- manda **TAB** e **minimapa** em intervalos
-- avisa dragão / grubs / arauto / barão **60s e 30s antes**, com o timer calculado dos kills da *sua* partida
-- avisa **gank**: jungle/matchup parou de farmar (CS travou) — a API não vê o rio
-- avisa **reset de wave**: cannon, crash+back com ouro, e depois que você mata
-- fala na morte, first blood, objetivo, ace, inibidor
-- lembra de back quando o ouro atual dá item
+| Topic | Calls |
+|---|---|
+| **Objectives** | Dragon, grubs, herald and baron, 60 and 30 seconds ahead, timed from the kills in your match |
+| **Ganks** | An enemy laner or jungler whose CS stopped moving is probably on the way |
+| **Waves** | Cannon waves, crash and reset when you have gold, and what to do after a kill |
+| **Habits** | Regular reminders to check the minimap and the scoreboard |
+| **Events** | Deaths, first blood, aces, inhibitors, and when your gold buys an item |
 
-Segura **F8** (ou aperta Enter no terminal) e pergunta, por exemplo *“devo comprar essa troca?”*. Ele captura a **tela** (loja, minimapa, luta) + o JSON do jogo e responde em 1–2 frases por áudio.
+## Ask it something
 
-A API do client não vê fog of war. Screenshot entra só na pergunta, no que **você** já está vendo.
+Hold **F8**, or press Enter in the terminal, and ask out loud: *"should I buy this?"*. It takes a screenshot, adds the live game state and answers in one or two sentences. Screenshots are taken only when you ask.
 
 ## Setup
 
-1. Python 3.12
-2. Chave DeepSeek (visão + texto). Microfone usa o STT gratuito do Google.
-3. Voz `pt-BR-AntonioNeural` via Edge TTS (internet)
+You need Python 3.12 and a DeepSeek API key. Speech recognition uses Google's free endpoint and the voice comes from Edge TTS, so it needs internet.
 
 ```powershell
-cd lol-coach
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env
-```
-
-Coloca a chave em `.env`. Se o F8 não pega com o LoL em foco, rode o terminal **como administrador** (o League come tecla). Enter no terminal sempre funciona.
-
-## Uso
-
-```powershell
+copy .env.example .env    # then add DEEPSEEK_API_KEY
 python coach.py
 ```
 
-Entra na partida. Quando o client abrir a porta 2999, ele fala que está no jogo.
-
-Ouvir os timers sem LoL (relógio acelerado):
+It waits for a match and starts talking when the game opens. If F8 does nothing while League has focus, run the terminal as administrator.
 
 ```powershell
-python coach.py --demo
+python coach.py --demo    # hear the timers on a fast clock, no match needed
+python test_game.py       # check the game logic
 ```
 
-Checar a lógica:
+## How it is split
 
-```powershell
-python test_game.py
-```
+| File | Role |
+|---|---|
+| `game.py` | Reads the live data and decides what is worth saying. No audio, no network model |
+| `voice.py` | Microphone, speech recognition and text to speech |
+| `coach.py` | Main loop, hotkey, screenshot and the question to the model |
 
-## ToS
+## Fair play
 
-Só lê a API oficial do client e a sua tela. Não injeta no jogo, não aperta tecla por você, não rastreia flash/ult inimiga.
+It reads the official client API and your own screen. It does not inject into the game, press keys for you or track enemy cooldowns. The API cannot see through fog of war, so gank warnings are a guess based on CS.
+
+---
+
+LoL Coach isn't endorsed by Riot Games. League of Legends is a trademark of Riot Games, Inc.
